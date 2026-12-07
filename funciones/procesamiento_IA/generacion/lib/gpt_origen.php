@@ -328,11 +328,21 @@ function gpt_origen_contextos_dictado(string $dictado, array $organosInforme): a
 
         $aliases = array_values(array_unique($aliases));
 
+        $largoDictado = mb_strlen($dictado);
+
         foreach ($aliases as $alias) {
-            $offset = 0;
             $largo = mb_strlen($alias);
 
-            while (($pos = mb_strpos($dictado, $alias, $offset)) !== false) {
+            if ($largo === 0 || $largo > $largoDictado) {
+                continue;
+            }
+
+            $offset = 0;
+
+            while (
+                $offset <= $largoDictado - $largo
+                && ($pos = mb_strpos($dictado, $alias, $offset)) !== false
+            ) {
                 $antes = $pos > 0 ? mb_substr($dictado, $pos - 1, 1) : '';
                 $despues = mb_substr($dictado, $pos + $largo, 1);
 
